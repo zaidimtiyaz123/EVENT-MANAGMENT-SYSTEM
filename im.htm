@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Management System</title>
+    
+</head>
+<link rel="stylesheet" href="im.css">
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <div class="logo">📅 EventHub</div>
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="#" data-view="home" class="nav-link active">Home</a></li>
+                    <li><a href="#" data-view="calendar" class="nav-link">Calendar</a></li>
+                    <li><a href="#" data-view="registrations" class="nav-link">My Registrations</a></li>
+                    <li class="admin-nav" style="display: none;"><a href="#" data-view="admin" class="nav-link">Admin</a></li>
+                </ul>
+            </div>
+            <div class="nav-right">
+                <div class="search-box">
+                    <input type="text" id="navSearch" placeholder="Search events...">
+                    <span class="search-icon">🔍</span>
+                </div>
+                <div class="user-section">
+                    <button class="btn btn--outline btn--sm" id="loginBtn">Login</button>
+                    <div class="user-profile" id="userProfile" style="display: none;">
+                        <button class="user-avatar" id="userAvatar">👤</button>
+                        <div class="dropdown" id="userDropdown">
+                            <div class="dropdown-item" id="userName">User Name</div>
+                            <div class="dropdown-item" id="logoutBtn">Logout</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="hamburger" id="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Home View -->
+        <div id="homeView" class="view active">
+            <!-- Hero Section -->
+            <section class="hero">
+                <div class="hero-content">
+                    <h1>Welcome to EventHub</h1>
+                    <p>Discover and register for amazing events happening on campus</p>
+                    <button class="btn btn--primary btn--lg" id="exploreBtn">Explore Events</button>
+                </div>
+            </section>
+
+            <!-- Filter Sidebar & Events Grid -->
+            <div class="content-wrapper">
+                <aside class="filter-sidebar" id="filterSidebar">
+                    <div class="filter-header">
+                        <h3>Filters</h3>
+                        <button class="btn-text" id="clearFilters">Clear All</button>
+                    </div>
+                    
+                    <div class="filter-section">
+                        <h4>Category</h4>
+                        <div class="filter-options" id="categoryFilters"></div>
+                    </div>
+
+                    <div class="filter-section">
+                        <h4>Department</h4>
+                        <select class="form-control" id="departmentFilter">
+                            <option value="">All Departments</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-section">
+                        <h4>Date Range</h4>
+                        <input type="date" class="form-control" id="dateFrom" placeholder="From">
+                        <input type="date" class="form-control" id="dateTo" placeholder="To">
+                    </div>
+
+                    <div class="filter-results">
+                        <span id="filterCount">0</span> events found
+                    </div>
+                </aside>
+
+                <section class="events-section">
+                    <div class="section-header">
+                        <h2>Upcoming Events</h2>
+                        <button class="btn-icon" id="toggleFilters">🎛️ Filters</button>
+                    </div>
+                    <div class="events-grid" id="eventsGrid"></div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Calendar View -->
+        <div id="calendarView" class="view">
+            <section class="calendar-section">
+                <div class="calendar-header">
+                    <button class="btn btn--outline" id="prevMonth">← Prev</button>
+                    <h2 id="calendarMonth">November 2025</h2>
+                    <button class="btn btn--outline" id="nextMonth">Next →</button>
+                </div>
+                <div class="calendar-grid" id="calendarGrid"></div>
+                <div class="calendar-legend">
+                    <h4>Legend:</h4>
+                    <div class="legend-items" id="calendarLegend"></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- My Registrations View -->
+        <div id="registrationsView" class="view">
+            <section class="registrations-section">
+                <h2>My Registrations</h2>
+                <div class="registrations-list" id="registrationsList">
+                    <div class="empty-state">
+                        <p>You haven't registered for any events yet.</p>
+                        <button class="btn btn--primary" data-view="home">Browse Events</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Admin View -->
+        <div id="adminView" class="view">
+            <section class="admin-section">
+                <div class="admin-header">
+                    <h2>Admin Panel</h2>
+                    <button class="btn btn--primary" id="createEventBtn">+ Create Event</button>
+                </div>
+                
+                <div class="admin-stats" id="adminStats"></div>
+                
+                <div class="admin-tabs">
+                    <button class="tab-btn active" data-tab="events">All Events</button>
+                    <button class="tab-btn" data-tab="registrations">Registrations</button>
+                    <button class="tab-btn" data-tab="users">Users</button>
+                </div>
+
+                <div class="admin-content">
+                    <div class="tab-content active" id="eventsTab">
+                        <div class="table-container" id="adminEventsTable"></div>
+                    </div>
+                    <div class="tab-content" id="registrationsTab">
+                        <div class="table-container" id="adminRegistrationsTable"></div>
+                    </div>
+                    <div class="tab-content" id="usersTab">
+                        <div class="table-container" id="adminUsersTable"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Event Details Modal -->
+    <div class="modal" id="eventModal">
+        <div class="modal-content modal-lg">
+            <button class="modal-close" id="closeEventModal">✕</button>
+            <div id="eventDetails"></div>
+        </div>
+    </div>
+
+    <!-- Registration Form Modal -->
+    <div class="modal" id="registrationModal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeRegistrationModal">✕</button>
+            <h2>Register for Event</h2>
+            <form id="registrationForm">
+                <div class="form-group">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" class="form-control" id="regName" required>
+                    <span class="error-message" id="nameError"></span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email *</label>
+                    <input type="email" class="form-control" id="regEmail" required>
+                    <span class="error-message" id="emailError"></span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Roll Number *</label>
+                    <input type="text" class="form-control" id="regRoll" required>
+                    <span class="error-message" id="rollError"></span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Department *</label>
+                    <select class="form-control" id="regDepartment" required>
+                        <option value="">Select Department</option>
+                    </select>
+                    <span class="error-message" id="deptError"></span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Special Requirements (Optional)</label>
+                    <textarea class="form-control" id="regRequirements" rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn--outline" id="cancelRegistration">Cancel</button>
+                    <button type="submit" class="btn btn--primary">Submit Registration</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal" id="successModal">
+        <div class="modal-content modal-sm">
+            <div class="success-content">
+                <div class="success-icon">✓</div>
+                <h2>Registration Successful!</h2>
+                <p id="successMessage"></p>
+                <div class="form-actions">
+                    <button class="btn btn--primary" id="downloadTicket">Download Ticket</button>
+                    <button class="btn btn--outline" id="closeSuccess">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content modal-sm">
+            <button class="modal-close" id="closeLoginModal">✕</button>
+            <h2>Login</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="loginPassword" required>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="loginAsAdmin"> Login as Admin
+                    </label>
+                </div>
+                <button type="submit" class="btn btn--primary btn--full-width">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create/Edit Event Modal -->
+    <div class="modal" id="eventFormModal">
+        <div class="modal-content modal-lg">
+            <button class="modal-close" id="closeEventFormModal">✕</button>
+            <h2 id="eventFormTitle">Create Event</h2>
+            <form id="eventForm">
+                <div class="form-group">
+                    <label class="form-label">Event Name *</label>
+                    <input type="text" class="form-control" id="eventName" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description *</label>
+                    <textarea class="form-control" id="eventDescription" rows="4" required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Date *</label>
+                        <input type="date" class="form-control" id="eventDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Time *</label>
+                        <input type="time" class="form-control" id="eventTime" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Location *</label>
+                    <input type="text" class="form-control" id="eventLocation" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Category *</label>
+                        <select class="form-control" id="eventCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="technical">Technical</option>
+                            <option value="cultural">Cultural</option>
+                            <option value="sports">Sports</option>
+                            <option value="academic">Academic</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Capacity *</label>
+                        <input type="number" class="form-control" id="eventCapacity" min="1" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Organizer *</label>
+                    <input type="text" class="form-control" id="eventOrganizer" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn--outline" id="cancelEventForm">Cancel</button>
+                    <button type="submit" class="btn btn--primary">Save Event</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content modal-sm">
+            <h3 id="confirmTitle">Confirm Action</h3>
+            <p id="confirmMessage">Are you sure you want to proceed?</p>
+            <div class="form-actions">
+                <button class="btn btn--outline" id="confirmCancel">Cancel</button>
+                <button class="btn btn--primary" id="confirmOk">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="im.js"></script>
+</body>
+</html>
